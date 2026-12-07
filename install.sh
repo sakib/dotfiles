@@ -18,7 +18,7 @@ set -euo pipefail
 DOTFILES_REPO=${DOTFILES_REPO:-https://github.com/sakib/dotfiles.git}
 BIN="$HOME/.local/bin"
 OS=$(uname -s)
-LINKS=(.zshrc .bashrc .bash_prompt .bash_git .gitconfig .vimrc .config/mise/config.toml)
+LINKS=(.zshrc .p10k.zsh .bashrc .bash_prompt .bash_git .gitconfig .vimrc .config/mise/config.toml)
 POWER_FINDERS_URL=https://gist.githubusercontent.com/mdbfrick/2114066b1f4523727c74daf593ee9644/raw/.zshrc
 P10K_MEDIA=https://github.com/romkatv/powerlevel10k-media/raw/master
 export PATH="$BIN:$PATH"

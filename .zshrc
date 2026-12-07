@@ -34,12 +34,6 @@ alias gs='git status'
 alias gpl='git pull'
 alias gps='git push'
 
-# Keep the Mac awake while Claude runs (no idle, disk or system sleep; the
-# display may still sleep).
-if [[ "$OSTYPE" == darwin* ]]; then
-  claude() { caffeinate -ims claude "$@"; }
-fi
-
 # History
 HISTSIZE=10000
 SAVEHIST=10000
@@ -77,3 +71,19 @@ fi
 
 # Machine-specific settings and secrets (not tracked)
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# >>> harness: agent CLI wrappers >>>
+# caffeinate keeps a Mac awake until the agent exits; closing the lid still sleeps it.
+_harness_awake() {
+    if command -v caffeinate >/dev/null 2>&1; then sh -c 'caffeinate -ims -w $$ & exec "$@"' sh "$@"
+    else command "$@"; fi
+}
+codex() { _harness_awake codex "$@"; }
+# Serena's system prompt override: Claude Code's own biases it toward Read and Grep.
+claude() {
+    local _sp
+    _sp="$(serena prompts print-cc-system-prompt-override 2>/dev/null)" || _sp=""
+    if [ -n "$_sp" ]; then set -- --system-prompt="$_sp" "$@"; fi
+    _harness_awake claude "$@"
+}
+# <<< harness: agent CLI wrappers <<<
