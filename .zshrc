@@ -28,6 +28,18 @@ plugins=(
 )
 source $ZSH/oh-my-zsh.sh
 
+# Git shortcuts, on top of the Oh My Zsh git plugin (gst, gco, gl, gp, gd...;
+# list them with: alias | grep git)
+alias gs='git status'
+alias gpl='git pull'
+alias gps='git push'
+
+# Keep the Mac awake while Claude runs (no idle, disk or system sleep; the
+# display may still sleep).
+if [[ "$OSTYPE" == darwin* ]]; then
+  claude() { caffeinate -ims claude "$@"; }
+fi
+
 # History
 HISTSIZE=10000
 SAVEHIST=10000

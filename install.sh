@@ -78,7 +78,7 @@ install_macos_packages() {
   fi
 
   log "Installing git and mise with Homebrew"
-  brew install -q git git-lfs mise || warn "some brew formulae failed"
+  brew install -q git git-lfs mise the_silver_searcher || warn "some brew formulae failed"
   brew install -q --cask font-meslo-for-powerlevel10k || warn "could not install MesloLGS NF font"
   if [[ ! -d /Applications/iTerm.app ]]; then
     brew install -q --cask iterm2 || warn "could not install iTerm2"
@@ -246,12 +246,30 @@ setup_windows_side() { # from WSL: font + Windows Terminal via install.ps1
   rm -f "$ps1"
 }
 
-import_iterm_colors() {
+setup_iterm() {
   [[ -d /Applications/iTerm.app ]] || return 0
+  log "Setting up iTerm2 (DimmedMonokai, MesloLGS NF, slight transparency)"
+  # iterm/profile.json is a Dynamic Profile: iTerm2 picks it up live.
+  local dir="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+  mkdir -p "$dir"
+  ln -sf "$DOTFILES_DIR/iterm/profile.json" "$dir/sakib.json"
+  defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string 5A4B1F0E-D07F-11E5-A41B-000000000001
+  # Only dim inactive split panes, and only a little.
+  defaults write com.googlecode.iterm2 SplitPaneDimmingAmount -float 0.12
+  defaults write com.googlecode.iterm2 DimBackgroundWindows -bool false
+  defaults write com.googlecode.iterm2 DimOnlyText -bool false
   if ! defaults read com.googlecode.iterm2 "Custom Color Presets" 2>/dev/null | grep -q DimmedMonokai; then
-    log "Importing DimmedMonokai into iTerm2"
     open "$DOTFILES_DIR/DimmedMonokai.itermcolors"
   fi
+}
+
+setup_dock() {
+  # A hidden Dock that pops up instantly pushes windows (Slack, any Electron app)
+  # back up when you drag them toward the bottom edge. Wait a moment first.
+  log "Delaying the hidden Dock's reveal"
+  defaults write com.apple.dock autohide-delay -float 0.6
+  defaults write com.apple.dock autohide-time-modifier -float 0.4
+  killall Dock 2>/dev/null || true
 }
 
 # ---------------------------------------------------------------------------
@@ -271,7 +289,8 @@ main() {
   install_vim_plugins
 
   if [[ "$OS" == Darwin ]]; then
-    import_iterm_colors
+    setup_iterm
+    setup_dock
   elif is_wsl; then
     setup_windows_side
   else
@@ -287,8 +306,7 @@ main() {
     echo "  3. Log in to GitHub: gh auth login"
   fi
   if [[ "$OS" == Darwin ]]; then
-    echo "  In iTerm2: Settings > Profiles > Colors > Color Presets > DimmedMonokai,"
-    echo "  and Settings > Profiles > Text > Font > MesloLGS NF"
+    echo "  New iTerm2 windows use the 'sakib' profile (colors, font, transparency)."
   fi
 }
 
