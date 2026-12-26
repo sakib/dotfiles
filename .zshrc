@@ -79,11 +79,5 @@ _harness_awake() {
     else command "$@"; fi
 }
 codex() { _harness_awake codex "$@"; }
-# Serena's system prompt override: Claude Code's own biases it toward Read and Grep.
-claude() {
-    local _sp
-    _sp="$(serena prompts print-cc-system-prompt-override 2>/dev/null)" || _sp=""
-    if [ -n "$_sp" ]; then set -- --system-prompt="$_sp" "$@"; fi
-    _harness_awake claude "$@"
-}
+claude() { _harness_awake claude "$@"; }
 # <<< harness: agent CLI wrappers <<<
